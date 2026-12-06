@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dukaan Hisab — Mobile Accessories Shop</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f766e;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+    }
+    /* Custom scrollbar for table */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-teal-800 text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-600/80 flex items-center justify-center border border-teal-400/30">
+          <i data-lucide="store" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight tracking-tight" id="app-title">Dukaan Hisab</h1>
+          <p class="text-xs text-teal-200" id="app-subtitle">Daily Purchase, Sale &amp; Monthly Insights</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Language Toggle -->
+        <button id="lang-toggle-btn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs font-medium border border-teal-500/40 transition flex items-center gap-1.5">
+          <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+          <span id="lang-label">Hinglish</span>
+        </button>
+
+        <!-- Export CSV -->
+        <button id="export-csv-btn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs font-medium border border-teal-500/40 transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span data-i18n="exportCsv">Export CSV</span>
+        </button>
+
+        <!-- Clear / Reset -->
+        <button id="clear-data-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-medium transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span data-i18n="clearAll">Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- Filter & View Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <label for="month-filter" class="text-xs font-semibold text-slate-600 uppercase tracking-wider" data-i18n="selectMonth">Month:</label>
+        <select id="month-filter" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </select>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+        <button type="button" id="tab-ledger" class="tab-btn tab-active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabLedger">Daily Hisab</span>
+        </button>
+        <button type="button" id="tab-insights" class="tab-btn tab-inactive px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          <span data-i18n="tabInsights">Monthly Insights</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Cards (Always Visible) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- Total Sale -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500" data-i18n="totalSale">Total Sale (Bikri)</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-slate-900" id="kpi-sale">₹0</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-sale-sub">0 entries</div>
+      </div>
+
+      <!-- Total Purchase -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500" data-i18n="totalPurchase">Total Purchase (Khareed)</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-slate-900" id="kpi-purchase">₹0</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-purchase-sub">Cost outflow</div>
+      </div>
+
+      <!-- Net Profit -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500" data-i18n="netProfit">Net Profit (Munafa)</span>
+          <span class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold" id="kpi-profit">₹0</div>
+        <div class="text-xs font-medium mt-1" id="kpi-margin">0% margin</div>
+      </div>
+
+      <!-- Units / Cashflow -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500" data-i18n="totalFlow">Total Flow (Sale + Buy)</span>
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="text-xl sm:text-2xl font-bold text-slate-900" id="kpi-flow">₹0</div>
+        <div class="text-xs text-slate-500 mt-1" id="kpi-units">0 units sold</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DAILY LEDGER (FORM + TABLE) -->
+    <section id="view-ledger" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Add / Edit Entry Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2" id="form-heading">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-teal-600"></i>
+              <span data-i18n="addEntry">Nayi Entry Jodein</span>
+            </h2>
+            <button type="button" id="cancel-edit-btn" class="hidden text-xs font-semibold text-rose-600 hover:underline" data-i18n="cancelEdit">Cancel Edit</button>
+          </div>
+
+          <form id="entry-form" class="space-y-3.5">
+            <input type="hidden" id="edit-id" value="" />
+
+            <div>
+              <label for="input-barcode" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="barcodeLabel">Barcode (Optional / Scan)</label>
+              <div class="flex gap-2">
+                <input type="text" id="input-barcode" placeholder="Scan ya barcode number likhein" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" id="open-scanner-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                  <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                  <span data-i18n="scanBtn">Scan</span>
+                </button>
+              </div>
+              <p id="barcode-status" class="hidden text-[11px] mt-1 font-medium"></p>
+            </div>
+
+            <div>
+              <label for="input-product" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="productName">Product Name *</label>
+              <input type="text" id="input-product" list="product-suggestions" required placeholder="e.g. Type-C Fast Charger 33W" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <datalist id="product-suggestions"></datalist>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="date">Date *</label>
+                <input type="date" id="input-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label for="input-qty" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="qty">Qty / Units</label>
+                <input type="number" id="input-qty" min="1" step="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-purchase" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="purchasePrice">Purchase (₹) *</label>
+                <input type="number" id="input-purchase" min="0" step="0.01" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label for="input-sale" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="salePrice">Sale (₹) *</label>
+                <input type="number" id="input-sale" min="0" step="0.01" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+
+            <!-- Live Profit Preview -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600" data-i18n="liveProfit">Calculated Profit:</span>
+              <span id="live-profit-preview" class="text-sm font-bold text-slate-700">₹0 (0%)</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-category" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="category">Category</label>
+                <select id="input-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="Chargers & Cables">Chargers &amp; Cables</option>
+                  <option value="Earphones & Audio">Earphones &amp; Audio</option>
+                  <option value="Tempered Glass & Covers">Tempered Glass &amp; Covers</option>
+                  <option value="Power Banks & Batteries">Power Banks &amp; Batteries</option>
+                  <option value="Memory & Storage">Memory &amp; Storage</option>
+                  <option value="Smartwatch & Gadgets">Smartwatch &amp; Gadgets</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-payment" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="paymentMode">Payment</label>
+                <select id="input-payment" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Udhaar">Udhaar (Credit)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="input-notes" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="notes">Notes (Optional)</label>
+              <input type="text" id="input-notes" placeholder="e.g. Customer name, warranty/batch" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span id="submit-btn-text" data-i18n="saveEntry">Save Entry</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Transactions List -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="list" class="w-4 h-4 text-teal-600"></i>
+              <span data-i18n="entriesTitle">Hisab Register</span>
+              <span id="entries-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+            </h2>
+
+            <!-- Search & Filters -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" placeholder="Search product..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 w-40 sm:w-48" />
+              </div>
+              <select id="payment-filter" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="ALL">All Payments</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Udhaar">Udhaar</option>
+              </select>
+              <select id="sort-select" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="profit-desc">Highest Profit</option>
+                <option value="sale-desc">Highest Sale</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <th class="py-2.5 px-3" data-i18n="colDate">Date</th>
+                  <th class="py-2.5 px-3" data-i18n="colProduct">Product</th>
+                  <th class="py-2.5 px-3 text-right" data-i18n="colPurchase">Purchase</th>
+                  <th class="py-2.5 px-3 text-right" data-i18n="colSale">Sale</th>
+                  <th class="py-2.5 px-3 text-right" data-i18n="colProfit">Profit</th>
+                  <th class="py-2.5 px-3 text-center" data-i18n="colActions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="entries-tbody" class="divide-y divide-slate-100">
+              </tbody>
+            </table>
+          </div>
+
+          <div id="empty-state" class="hidden py-10 text-center text-slate-500 space-y-2">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+            <p class="text-sm font-medium" data-i18n="noEntries">Is mahine mein koi entry nahi mili.</p>
+            <p class="text-xs text-slate-400" data-i18n="noEntriesSub">Left side form se apni pehli product entry add karein.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MONTHLY INSIGHTS & HIGHLIGHTS -->
+    <section id="view-insights" class="hidden space-y-5">
+
+      <!-- Highlights Banner Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1" data-i18n="topProfitProd">Most Profitable Product</div>
+          <div class="text-base font-bold text-slate-900 truncate" id="insight-top-profit-name">—</div>
+          <div class="text-xs text-emerald-600 font-semibold mt-0.5" id="insight-top-profit-val">₹0 profit</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1" data-i18n="topSaleProd">Highest Selling Product</div>
+          <div class="text-base font-bold text-slate-900 truncate" id="insight-top-sale-name">—</div>
+          <div class="text-xs text-teal-600 font-semibold mt-0.5" id="insight-top-sale-val">₹0 sale</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 mb-1" data-i18n="bestDay">Best Day (Highest Profit)</div>
+          <div class="text-base font-bold text-slate-900" id="insight-best-day">—</div>
+          <div class="text-xs text-indigo-600 font-semibold mt-0.5" id="insight-best-day-val">₹0 profit</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-teal-600"></i>
+            <span data-i18n="chartCashflow">Daily Sale, Purchase &amp; Profit Flow</span>
+          </h3>
+          <div class="relative h-72">
+            <canvas id="cashflow-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-teal-600"></i>
+            <span data-i18n="chartPayment">Payment Mode Breakdown</span>
+          </h3>
+          <div class="relative h-72">
+            <canvas id="payment-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product-wise Summary Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i data-lucide="package" class="w-4 h-4 text-teal-600"></i>
+          <span data-i18n="productSummary">Product-wise Monthly Summary</span>
+        </h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-2.5 px-3" data-i18n="colProduct">Product</th>
+                <th class="py-2.5 px-3 text-right" data-i18n="colQty">Units</th>
+                <th class="py-2.5 px-3 text-right" data-i18n="colPurchase">Purchase</th>
+                <th class="py-2.5 px-3 text-right" data-i18n="colSale">Sale</th>
+                <th class="py-2.5 px-3 text-right" data-i18n="colProfit">Profit</th>
+                <th class="py-2.5 px-3 text-right" data-i18n="colMargin">Margin %</th>
+              </tr>
+            </thead>
+            <tbody id="product-summary-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barcode Scanner Modal -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="scan-barcode" class="w-5 h-5 text-teal-600"></i>
+          <span data-i18n="scannerTitle">Product Barcode Scan Karein</span>
+        </h3>
+        <button type="button" id="close-scanner-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-48 flex items-center justify-center text-xs text-slate-300"></div>
+      <p id="scanner-error" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3"></p>
+
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <label for="manual-barcode-input" class="block text-xs font-semibold text-slate-600" data-i18n="manualBarcodeHint">Camera na chale toh barcode number likh kar Lookup dabayein:</label>
+        <div class="flex gap-2">
+          <input type="text" id="manual-barcode-input" placeholder="e.g. 8901001" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="button" id="manual-barcode-lookup-btn" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">Lookup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Confirmation Modal (for Delete / Clear All) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="modal-title">Confirm Action</h3>
+          <p class="text-xs text-slate-600 mt-1" id="modal-message">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="modal-cancel-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="modal-confirm-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'dukaan_hisab_entries_v2';
+      const BARCODE_STORAGE_KEY = 'dukaan_hisab_barcodes_v2';
+      const LANG_KEY = 'dukaan_hisab_lang_v1';
+
+      const DEFAULT_BARCODE_CATALOG = {
+        '8901001': { product: 'Type-C Fast Charger 33W', category: 'Chargers & Cables', purchase: 240, sale: 450 },
+        '8901002': { product: 'Tempered Glass 9D', category: 'Tempered Glass & Covers', purchase: 25, sale: 100 },
+        '8901003': { product: 'TWS Bluetooth Earbuds', category: 'Earphones & Audio', purchase: 480, sale: 850 }
+      };
+
+      const SAMPLE_ENTRIES = [
+        { id: 'e1', barcode: '8901001', date: '2026-12-01', product: 'Type-C Fast Charger 33W', category: 'Chargers & Cables', qty: 3, purchase: 720, sale: 1350, payment: 'UPI', notes: '6 months warranty' },
+        { id: 'e2', barcode: '8901002', date: '2026-12-02', product: 'Tempered Glass 9D', category: 'Tempered Glass & Covers', qty: 12, purchase: 300, sale: 1200, payment: 'Cash', notes: 'iPhone & Redmi models' },
+        { id: 'e3', barcode: '8901003', date: '2026-12-03', product: 'TWS Bluetooth Earbuds', category: 'Earphones & Audio', qty: 2, purchase: 960, sale: 1700, payment: 'UPI', notes: '' },
+        { id: 'e4', barcode: '', date: '2026-12-04', product: 'Silicone MagSafe Back Cover', category: 'Tempered Glass & Covers', qty: 6, purchase: 450, sale: 1140, payment: 'Cash', notes: 'Mixed models' },
+        { id: 'e5', barcode: '', date: '2026-12-05', product: '10000mAh Power Bank', category: 'Power Banks & Batteries', qty: 2, purchase: 1100, sale: 1700, payment: 'Udhaar', notes: 'Aman Bhai' },
+        { id: 'e6', barcode: '', date: '2026-12-06', product: 'Braided USB-C Data Cable', category: 'Chargers & Cables', qty: 8, purchase: 440, sale: 1040, payment: 'UPI', notes: 'Fast charging' },
+        { id: 'e7', barcode: '', date: '2026-11-24', product: 'Neckband Bluetooth Earphone', category: 'Earphones & Audio', qty: 4, purchase: 1280, sale: 2200, payment: 'UPI', notes: 'Last month stock' },
+        { id: 'e8', barcode: '', date: '2026-11-28', product: '64GB MicroSD Memory Card', category: 'Memory & Storage', qty: 5, purchase: 1150, sale: 1650, payment: 'Cash', notes: '' }
+      ];
+
+      const I18N = {
+        en: {
+          subtitle: 'Mobile Accessories — Daily Hisab & Insights',
+          exportCsv: 'Export CSV',
+          clearAll: 'Clear',
+          selectMonth: 'Month:',
+          tabLedger: 'Daily Hisab',
+          tabInsights: 'Monthly Insights',
+          totalSale: 'Total Sale',
+          totalPurchase: 'Total Purchase',
+          netProfit: 'Net Profit',
+          totalFlow: 'Total Flow (Sale + Buy)',
+          addEntry: 'Add New Entry',
+          editEntry: 'Edit Entry',
+          cancelEdit: 'Cancel Edit',
+          barcodeLabel: 'Barcode (Optional / Scan)',
+          scanBtn: 'Scan',
+          scannerTitle: 'Scan Product Barcode',
+          manualBarcodeHint: 'Or enter barcode number manually / via USB scanner:',
+          productName: 'Product Name *',
+          date: 'Date *',
+          qty: 'Qty / Units',
+          purchasePrice: 'Purchase (₹) *',
+          salePrice: 'Sale (₹) *',
+          liveProfit: 'Calculated Profit:',
+          category: 'Category',
+          paymentMode: 'Payment',
+          notes: 'Notes (Optional)',
+          saveEntry: 'Save Entry',
+          updateEntry: 'Update Entry',
+          entriesTitle: 'Hisab Register',
+          colDate: 'Date',
+          colProduct: 'Product',
+          colPurchase: 'Purchase',
+          colSale: 'Sale',
+          colProfit: 'Profit',
+          colActions: 'Action',
+          colQty: 'Units',
+          colMargin: 'Margin %',
+          noEntries: 'No entries found for this month.',
+          noEntriesSub: 'Use the form on the left to add your first product entry.',
+          topProfitProd: 'Most Profitable Product',
+          topSaleProd: 'Highest Selling Product',
+          bestDay: 'Best Day (Highest Profit)',
+          chartCashflow: 'Daily Sale, Purchase & Profit Flow',
+          chartPayment: 'Payment Mode Breakdown',
+          productSummary: 'Product-wise Monthly Summary'
+        },
+        hinglish: {
+          subtitle: 'Mobile Accessories — Rozana Hisab aur Insights',
+          exportCsv: 'CSV Download',
+          clearAll: 'Sab Hatayein',
+          selectMonth: 'Mahina:',
+          tabLedger: 'Rozana Hisab',
+          tabInsights: 'Mahine ke Insights',
+          totalSale: 'Kul Bikri (Sale)',
+          totalPurchase: 'Kul Khareed (Purchase)',
+          netProfit: 'Kul Munafa (Profit)',
+          totalFlow: 'Kul Flow (Sale + Buy)',
+          addEntry: 'Nayi Entry Jodein',
+          editEntry: 'Entry Badlein',
+          cancelEdit: 'Cancel',
+          barcodeLabel: 'Barcode (Optional / Scan)',
+          scanBtn: 'Scan',
+          scannerTitle: 'Product Barcode Scan Karein',
+          manualBarcodeHint: 'Camera na chale toh barcode number likh kar Lookup dabayein:',
+          productName: 'Product ka Naam *',
+          date: 'Tareekh (Date) *',
+          qty: 'Matra (Qty)',
+          purchasePrice: 'Khareed (₹) *',
+          salePrice: 'Bikri (₹) *',
+          liveProfit: 'Munafa (Profit):',
+          category: 'Category',
+          paymentMode: 'Payment Mode',
+          notes: 'Note (Optional)',
+          saveEntry: 'Entry Save Karein',
+          updateEntry: 'Update Karein',
+          entriesTitle: 'Hisab Register',
+          colDate: 'Tareekh',
+          colProduct: 'Product',
+          colPurchase: 'Khareed',
+          colSale: 'Bikri',
+          colProfit: 'Munafa',
+          colActions: 'Action',
+          colQty: 'Units',
+          colMargin: 'Margin %',
+          noEntries: 'Is mahine mein koi entry nahi mili.',
+          noEntriesSub: 'Form se apni pehli product entry add karein.',
+          topProfitProd: 'Sabse Zyada Munafe Wala Product',
+          topSaleProd: 'Sabse Zyada Bikne Wala Product',
+          bestDay: 'Sabse Badhiya Din (Highest Profit)',
+          chartCashflow: 'Rozana Bikri, Khareed aur Munafa Flow',
+          chartPayment: 'Payment Mode ke Hisab se Bikri',
+          productSummary: 'Product-wise Mahine ka Hisab'
+        }
+      };
+
+      // State
+      let entries = [];
+      let barcodeCatalog = {};
+      let html5QrCode = null;
+      let currentLang = 'hinglish';
+      let activeTab = 'ledger';
+      let selectedMonth = '2026-12';
+      let cashflowChartInstance = null;
+      let paymentChartInstance = null;
+      let pendingModalAction = null;
+
+      // Safe localStorage helpers
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) entries = parsed;
+            else entries = [...SAMPLE_ENTRIES];
+          } else {
+            entries = [...SAMPLE_ENTRIES];
+          }
+          const savedBarcodes = localStorage.getItem(BARCODE_STORAGE_KEY);
+          if (savedBarcodes) {
+            const parsedB = JSON.parse(savedBarcodes);
+            barcodeCatalog = (parsedB && typeof parsedB === 'object') ? parsedB : { ...DEFAULT_BARCODE_CATALOG };
+          } else {
+            barcodeCatalog = { ...DEFAULT_BARCODE_CATALOG };
+          }
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang === 'en' || savedLang === 'hinglish') {
+            currentLang = savedLang;
+          }
+        } catch (e) {
+          entries = [...SAMPLE_ENTRIES];
+          barcodeCatalog = { ...DEFAULT_BARCODE_CATALOG };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+          localStorage.setItem(BARCODE_STORAGE_KEY, JSON.stringify(barcodeCatalog));
+          localStorage.setItem(LANG_KEY, currentLang);
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      // Formatting helpers
+      function formatINR(num) {
+        const val = Number(num) || 0;
+        const sign = val < 0 ? '-' : '';
+        return sign + '₹' + Math.abs(val).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        document.getElementById('modal-confirm-btn').textContent = confirmLabel;
+        pendingModalAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        pendingModalAction = null;
+      }
+
+      // Language application
+      function applyLanguage() {
+        const dict = I18N[currentLang];
+        document.getElementById('app-subtitle').textContent = dict.subtitle;
+        document.getElementById('lang-label').textContent = currentLang === 'hinglish' ? 'English' : 'Hinglish';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        const isEditing = document.getElementById('edit-id').value !== '';
+        document.getElementById('submit-btn-text').textContent = isEditing ? dict.updateEntry : dict.saveEntry;
+        const formHeadingSpan = document.querySelector('#form-heading span');
+        if (formHeadingSpan) formHeadingSpan.textContent = isEditing ? dict.editEntry : dict.addEntry;
+      }
+
+      // Populate Month Filter
+      function populateMonthFilter() {
+        const select = document.getElementById('month-filter');
+        const months = new Set(['2026-12']);
+        entries.forEach(e => {
+          if (e.date && e.date.length >= 7) months.add(e.date.slice(0, 7));
+        });
+        const sorted = Array.from(months).sort().reverse();
+        if (!sorted.includes(selectedMonth) && selectedMonth !== 'ALL') {
+          selectedMonth = sorted[0] || 'ALL';
+        }
+
+        select.innerHTML = '';
+        sorted.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          const [yr, mo] = m.split('-');
+          const d = new Date(Number(yr), Number(mo) - 1, 1);
+          opt.textContent = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+          select.appendChild(opt);
+        });
+        const allOpt = document.createElement('option');
+        allOpt.value = 'ALL';
+        allOpt.textContent = currentLang === 'hinglish' ? 'Saare Mahine (All Time)' : 'All Months';
+        select.appendChild(allOpt);
+        select.value = selectedMonth;
+      }
+
+      // Update product autocomplete
+      function updateProductSuggestions() {
+        const dl = document.getElementById('product-suggestions');
+        const unique = Array.from(new Set(entries.map(e => e.product.trim()).filter(Boolean)));
+        dl.innerHTML = unique.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Get entries for selected month
+      function getMonthEntries() {
+        if (selectedMonth === 'ALL') return [...entries];
+        return entries.filter(e => e.date && e.date.startsWith(selectedMonth));
+      }
+
+      // Render KPIs
+      function renderKPIs(monthEntries) {
+        let totalSale = 0;
+        let totalPurchase = 0;
+        let totalUnits = 0;
+
+        monthEntries.forEach(e => {
+          totalSale += Number(e.sale) || 0;
+          totalPurchase += Number(e.purchase) || 0;
+          totalUnits += Number(e.qty) || 0;
+        });
+
+        const netProfit = totalSale - totalPurchase;
+        const margin = totalSale > 0 ? ((netProfit / totalSale) * 100).toFixed(1) : '0.0';
+        const totalFlow = totalSale + totalPurchase;
+
+        document.getElementById('kpi-sale').textContent = formatINR(totalSale);
+        document.getElementById('kpi-sale-sub').textContent = `${monthEntries.length} entries`;
+
+        document.getElementById('kpi-purchase').textContent = formatINR(totalPurchase);
+        document.getElementById('kpi-purchase-sub').textContent = currentLang === 'hinglish' ? 'Khareed kharch' : 'Cost outflow';
+
+        const profitEl = document.getElementById('kpi-profit');
+        profitEl.textContent = formatINR(netProfit);
+        profitEl.className = 'text-xl sm:text-2xl font-bold ' + (netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600');
+
+        const marginEl = document.getElementById('kpi-margin');
+        marginEl.textContent = `${margin}% margin`;
+        marginEl.className = 'text-xs font-medium mt-1 ' + (netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600');
+
+        document.getElementById('kpi-flow').textContent = formatINR(totalFlow);
+        document.getElementById('kpi-units').textContent = `${totalUnits} units sold`;
+      }
+
+      // Render Ledger Table
+      function renderLedgerTable(monthEntries) {
+        const searchTerm = document.getElementById('search-input').value.trim().toLowerCase();
+        const paymentFilter = document.getElementById('payment-filter').value;
+        const sortBy = document.getElementById('sort-select').value;
+
+        let filtered = monthEntries.filter(e => {
+          const matchesSearch = !searchTerm ||
+            e.product.toLowerCase().includes(searchTerm) ||
+            (e.notes && e.notes.toLowerCase().includes(searchTerm)) ||
+            (e.category && e.category.toLowerCase().includes(searchTerm));
+          const matchesPay = paymentFilter === 'ALL' || e.payment === paymentFilter;
+          return matchesSearch && matchesPay;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'date-desc') return b.date.localeCompare(a.date);
+          if (sortBy === 'date-asc') return a.date.localeCompare(b.date);
+          if (sortBy === 'profit-desc') return (b.sale - b.purchase) - (a.sale - a.purchase);
+          if (sortBy === 'sale-desc') return b.sale - a.sale;
+          return 0;
+        });
+
+        document.getElementById('entries-count-badge').textContent = filtered.length;
+        const tbody = document.getElementById('entries-tbody');
+        const emptyState = document.getElementById('empty-state');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        tbody.innerHTML = filtered.map(e => {
+          const profit = (Number(e.sale) || 0) - (Number(e.purchase) || 0);
+          const profitClass = profit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+          const payBadgeColor = e.payment === 'UPI' ? 'bg-indigo-50 text-indigo-700' :
+                                e.payment === 'Udhaar' ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-600 font-medium">${escapeHtml(e.date)}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-semibold text-slate-900 text-sm">${escapeHtml(e.product)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                  <span class="text-[11px] text-slate-500">${e.qty} unit${e.qty > 1 ? 's' : ''}</span>
+                  <span class="text-[11px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">${escapeHtml(e.category)}</span>
+                  <span class="text-[11px] px-1.5 py-0.2 rounded font-medium ${payBadgeColor}">${escapeHtml(e.payment)}</span>
+                  ${e.notes ? `<span class="text-[11px] text-slate-400 italic">• ${escapeHtml(e.notes)}</span>` : ''}
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-700 font-medium">${formatINR(e.purchase)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-900 font-semibold">${formatINR(e.sale)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold ${profitClass}">${formatINR(profit)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(e.id)}" title="Edit" class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(e.id)}" title="Delete" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Render Insights & Charts
+      function renderInsights(monthEntries) {
+        // Product aggregation
+        const prodMap = {};
+        const dayMap = {};
+        const payMap = { Cash: 0, UPI: 0, Udhaar: 0 };
+
+        monthEntries.forEach(e => {
+          const pName = e.product.trim() || 'Unnamed';
+          const buy = Number(e.purchase) || 0;
+          const sell = Number(e.sale) || 0;
+          const prof = sell - buy;
+          const q = Number(e.qty) || 0;
+
+          if (!prodMap[pName]) prodMap[pName] = { name: pName, qty: 0, purchase: 0, sale: 0, profit: 0 };
+          prodMap[pName].qty += q;
+          prodMap[pName].purchase += buy;
+          prodMap[pName].sale += sell;
+          prodMap[pName].profit += prof;
+
+          const d = e.date || 'Unknown';
+          if (!dayMap[d]) dayMap[d] = { date: d, purchase: 0, sale: 0, profit: 0 };
+          dayMap[d].purchase += buy;
+          dayMap[d].sale += sell;
+          dayMap[d].profit += prof;
+
+          const pm = e.payment || 'Cash';
+          payMap[pm] = (payMap[pm] || 0) + sell;
+        });
+
+        const products = Object.values(prodMap);
+        const days = Object.values(dayMap).sort((a, b) => a.date.localeCompare(b.date));
+
+        // Highlights
+        if (products.length > 0) {
+          const topProf = [...products].sort((a, b) => b.profit - a.profit)[0];
+          const topSale = [...products].sort((a, b) => b.sale - a.sale)[0];
+          document.getElementById('insight-top-profit-name').textContent = topProf.name;
+          document.getElementById('insight-top-profit-val').textContent = `${formatINR(topProf.profit)} profit`;
+          document.getElementById('insight-top-sale-name').textContent = topSale.name;
+          document.getElementById('insight-top-sale-val').textContent = `${formatINR(topSale.sale)} sale`;
+        } else {
+          document.getElementById('insight-top-profit-name').textContent = '—';
+          document.getElementById('insight-top-profit-val').textContent = '₹0';
+          document.getElementById('insight-top-sale-name').textContent = '—';
+          document.getElementById('insight-top-sale-val').textContent = '₹0';
+        }
+
+        if (days.length > 0) {
+          const bestDay = [...days].sort((a, b) => b.profit - a.profit)[0];
+          document.getElementById('insight-best-day').textContent = bestDay.date;
+          document.getElementById('insight-best-day-val').textContent = `${formatINR(bestDay.profit)} profit`;
+        } else {
+          document.getElementById('insight-best-day').textContent = '—';
+          document.getElementById('insight-best-day-val').textContent = '₹0';
+        }
+
+        // Product summary table
+        const prodTbody = document.getElementById('product-summary-tbody');
+        const sortedProds = [...products].sort((a, b) => b.profit - a.profit);
+        if (sortedProds.length === 0) {
+          prodTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">No data for this period.</td></tr>`;
+        } else {
+          prodTbody.innerHTML = sortedProds.map(p => {
+            const margin = p.sale > 0 ? ((p.profit / p.sale) * 100).toFixed(1) : '0.0';
+            const profClass = p.profit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
+                <td class="py-2.5 px-3 text-right text-slate-600">${p.qty}</td>
+                <td class="py-2.5 px-3 text-right text-slate-700">${formatINR(p.purchase)}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${formatINR(p.sale)}</td>
+                <td class="py-2.5 px-3 text-right font-bold ${profClass}">${formatINR(p.profit)}</td>
+                <td class="py-2.5 px-3 text-right text-xs font-medium text-slate-600">${margin}%</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Chart 1: Daily Cashflow
+        if (cashflowChartInstance) cashflowChartInstance.destroy();
+        const ctx1 = document.getElementById('cashflow-chart').getContext('2d');
+        cashflowChartInstance = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: days.map(d => d.date.slice(5)),
+            datasets: [
+              {
+                label: 'Sale (₹)',
+                data: days.map(d => d.sale),
+                backgroundColor: '#0f766e',
+                borderRadius: 6
+              },
+              {
+                label: 'Purchase (₹)',
+                data: days.map(d => d.purchase),
+                backgroundColor: '#f59e0b',
+                borderRadius: 6
+              },
+              {
+                label: 'Profit (₹)',
+                data: days.map(d => d.profit),
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        // Chart 2: Payment Mode
+        if (paymentChartInstance) paymentChartInstance.destroy();
+        const ctx2 = document.getElementById('payment-chart').getContext('2d');
+        const payLabels = Object.keys(payMap);
+        const payValues = payLabels.map(k => payMap[k]);
+        const hasPayData = payValues.some(v => v > 0);
+        paymentChartInstance = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: hasPayData ? payLabels : ['No Data'],
+            datasets: [{
+              data: hasPayData ? payValues : [1],
+              backgroundColor: hasPayData ? ['#10b981', '#6366f1', '#f43f5e'] : ['#e2e8f0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Live profit preview in form
+      function updateLiveProfitPreview() {
+        const buy = parseFloat(document.getElementById('input-purchase').value) || 0;
+        const sell = parseFloat(document.getElementById('input-sale').value) || 0;
+        const prof = sell - buy;
+        const margin = sell > 0 ? ((prof / sell) * 100).toFixed(1) : '0.0';
+        const el = document.getElementById('live-profit-preview');
+        el.textContent = `${formatINR(prof)} (${margin}%)`;
+        el.className = 'text-sm font-bold ' + (prof > 0 ? 'text-emerald-600' : prof < 0 ? 'text-rose-600' : 'text-slate-700');
+      }
+
+      // Reset form
+      function resetForm() {
+        document.getElementById('entry-form').reset();
+        document.getElementById('edit-id').value = '';
+        document.getElementById('input-date').value = '2026-12-06';
+        document.getElementById('input-qty').value = '1';
+        document.getElementById('cancel-edit-btn').classList.add('hidden');
+        const bStatus = document.getElementById('barcode-status');
+        bStatus.classList.add('hidden');
+        bStatus.textContent = '';
+        applyLanguage();
+        updateLiveProfitPreview();
+      }
+
+      // Master render
+      function renderAll() {
+        populateMonthFilter();
+        updateProductSuggestions();
+        const monthEntries = getMonthEntries();
+        renderKPIs(monthEntries);
+        renderLedgerTable(monthEntries);
+        if (activeTab === 'insights') {
+          renderInsights(monthEntries);
+        }
+        applyLanguage();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Event Listeners
+      document.getElementById('input-purchase').addEventListener('input', updateLiveProfitPreview);
+      document.getElementById('input-sale').addEventListener('input', updateLiveProfitPreview);
+
+      document.getElementById('entry-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        const editId = document.getElementById('edit-id').value;
+        const barcode = document.getElementById('input-barcode').value.trim();
+        const product = document.getElementById('input-product').value.trim();
+        const date = document.getElementById('input-date').value;
+        const qty = parseInt(document.getElementById('input-qty').value, 10) || 1;
+        const purchase = parseFloat(document.getElementById('input-purchase').value) || 0;
+        const sale = parseFloat(document.getElementById('input-sale').value) || 0;
+        const category = document.getElementById('input-category').value;
+        const payment = document.getElementById('input-payment').value;
+        const notes = document.getElementById('input-notes').value.trim();
+
+        if (!product || !date) return;
+
+        if (barcode) {
+          barcodeCatalog[barcode] = { product, category, purchase, sale };
+        }
+
+        if (editId) {
+          const idx = entries.findIndex(item => item.id === editId);
+          if (idx !== -1) {
+            entries[idx] = { id: editId, barcode, date, product, category, qty, purchase, sale, payment, notes };
+            showToast(currentLang === 'hinglish' ? 'Entry update ho gayi!' : 'Entry updated!');
+          }
+        } else {
+          const newId = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          entries.unshift({ id: newId, barcode, date, product, category, qty, purchase, sale, payment, notes });
+          selectedMonth = date.slice(0, 7);
+          showToast(currentLang === 'hinglish' ? 'Nayi entry save ho gayi!' : 'Entry saved!');
+        }
+
+        saveState();
+        resetForm();
+        renderAll();
+      });
+
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
+
+      // Table Edit & Delete delegation
+      document.getElementById('entries-tbody').addEventListener('click', function (ev) {
+        const btn = ev.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const entry = entries.find(item => item.id === id);
+        if (!entry) return;
+
+        if (action === 'edit') {
+          document.getElementById('edit-id').value = entry.id;
+          document.getElementById('input-barcode').value = entry.barcode || '';
+          document.getElementById('input-product').value = entry.product;
+          document.getElementById('input-date').value = entry.date;
+          document.getElementById('input-qty').value = entry.qty;
+          document.getElementById('input-purchase').value = entry.purchase;
+          document.getElementById('input-sale').value = entry.sale;
+          document.getElementById('input-category').value = entry.category || 'Other';
+          document.getElementById('input-payment').value = entry.payment || 'Cash';
+          document.getElementById('input-notes').value = entry.notes || '';
+          document.getElementById('cancel-edit-btn').classList.remove('hidden');
+          applyLanguage();
+          updateLiveProfitPreview();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'delete') {
+          openConfirmModal(
+            currentLang === 'hinglish' ? 'Entry Delete Karein?' : 'Delete Entry?',
+            currentLang === 'hinglish'
+              ? `Kya aap "${entry.product}" (${entry.date}) ko delete karna chahte hain?`
+              : `Are you sure you want to delete "${entry.product}" (${entry.date})?`,
+            currentLang === 'hinglish' ? 'Haan, Delete Karein' : 'Delete',
+            () => {
+              entries = entries.filter(item => item.id !== id);
+              if (document.getElementById('edit-id').value === id) resetForm();
+              saveState();
+              renderAll();
+              showToast(currentLang === 'hinglish' ? 'Entry delete ho gayi.' : 'Entry deleted.');
+            }
+          );
+        }
+      });
+
+      // Filters & Search
+      document.getElementById('month-filter').addEventListener('change', function (ev) {
+        selectedMonth = ev.target.value;
+        renderAll();
+      });
+      document.getElementById('search-input').addEventListener('input', () => renderLedgerTable(getMonthEntries()));
+      document.getElementById('payment-filter').addEventListener('change', () => renderLedgerTable(getMonthEntries()));
+      document.getElementById('sort-select').addEventListener('change', () => renderLedgerTable(getMonthEntries()));
+
+      // Tab Switching
+      function switchTab(tab) {
+        activeTab = tab;
+        const ledgerView = document.getElementById('view-ledger');
+        const insightsView = document.getElementById('view-insights');
+        const tabLedger = document.getElementById('tab-ledger');
+        const tabInsights = document.getElementById('tab-insights');
+
+        if (tab === 'ledger') {
+          ledgerView.classList.remove('hidden');
+          insightsView.classList.add('hidden');
+          tabLedger.classList.replace('tab-inactive', 'tab-active');
+          tabInsights.classList.replace('tab-active', 'tab-inactive');
+        } else {
+          ledgerView.classList.add('hidden');
+          insightsView.classList.remove('hidden');
+          tabInsights.classList.replace('tab-inactive', 'tab-active');
+          tabLedger.classList.replace('tab-active', 'tab-inactive');
+          renderInsights(getMonthEntries());
+        }
+      }
+
+      document.getElementById('tab-ledger').addEventListener('click', () => switchTab('ledger'));
+      document.getElementById('tab-insights').addEventListener('click', () => switchTab('insights'));
+
+      // Language Toggle
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        currentLang = currentLang === 'hinglish' ? 'en' : 'hinglish';
+        saveState();
+        renderAll();
+      });
+
+      // Clear All
+      document.getElementById('clear-data-btn').addEventListener('click', () => {
+        openConfirmModal(
+          currentLang === 'hinglish' ? 'Saara Data Hatayein?' : 'Clear All Entries?',
+          currentLang === 'hinglish'
+            ? 'Isse aapki saari saved entries delete ho jayengi. Kya aap aage badhna chahte hain?'
+            : 'This will remove all saved shop entries permanently.',
+          currentLang === 'hinglish' ? 'Sab Delete Karein' : 'Clear All',
+          () => {
+            entries = [];
+            saveState();
+            resetForm();
+            renderAll();
+            showToast(currentLang === 'hinglish' ? 'Saara hisab clear ho gaya.' : 'All entries cleared.');
+          }
+        );
+      });
+
+      // Export CSV
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const rows = getMonthEntries();
+        if (rows.length === 0) {
+          showToast(currentLang === 'hinglish' ? 'Export karne ke liye koi entry nahi hai.' : 'No entries to export.');
+          return;
+        }
+        const headers = ['Date', 'Product', 'Category', 'Qty', 'Purchase(INR)', 'Sale(INR)', 'Profit(INR)', 'Payment', 'Notes'];
+        const csvLines = [headers.join(',')];
+        rows.forEach(r => {
+          const profit = (Number(r.sale) || 0) - (Number(r.purchase) || 0);
+          const line = [
+            r.date,
+            `"${(r.product || '').replace(/"/g, '""')}"`,
+            `"${(r.category || '').replace(/"/g, '""')}"`,
+            r.qty,
+            r.purchase,
+            r.sale,
+            profit,
+            r.payment,
+            `"${(r.notes || '').replace(/"/g, '""')}"`
+          ].join(',');
+          csvLines.push(line);
+        });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dukaan_hisab_${selectedMonth}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(currentLang === 'hinglish' ? 'CSV file download ho gayi!' : 'CSV exported!');
+      });
+
+      // Modal buttons
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+        if (typeof pendingModalAction === 'function') pendingModalAction();
+        closeConfirmModal();
+      });
+
+      // Barcode Lookup & Camera Scanner
+      function setBarcodeStatus(msg, tone) {
+        const el = document.getElementById('barcode-status');
+        el.textContent = msg;
+        el.className = 'text-[11px] mt-1 font-medium ' + (
+          tone === 'success' ? 'text-emerald-600' :
+          tone === 'warn' ? 'text-amber-600' : 'text-slate-500'
+        );
+        el.classList.remove('hidden');
+      }
+
+      async function lookupBarcode(rawCode) {
+        const code = (rawCode || '').trim();
+        if (!code) return;
+        document.getElementById('input-barcode').value = code;
+
+        // 1. Check local saved barcode catalog first
+        if (barcodeCatalog[code]) {
+          const item = barcodeCatalog[code];
+          document.getElementById('input-product').value = item.product || '';
+          if (item.category) document.getElementById('input-category').value = item.category;
+          if (item.purchase !== undefined) document.getElementById('input-purchase').value = item.purchase;
+          if (item.sale !== undefined) document.getElementById('input-sale').value = item.sale;
+          updateLiveProfitPreview();
+          setBarcodeStatus(
+            currentLang === 'hinglish'
+              ? `Saved barcode mila: "${item.product}" auto-fill ho gaya!`
+              : `Saved barcode found: "${item.product}" auto-filled!`,
+            'success'
+          );
+          return;
+        }
+
+        // 2. Fallback to public Open Food Facts API
+        setBarcodeStatus(
+          currentLang === 'hinglish' ? 'Online product database check ho raha hai...' : 'Checking online product database...',
+          'info'
+        );
+        try {
+          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.status === 1 && data.product && data.product.product_name) {
+              const brand = data.product.brands ? data.product.brands.split(',')[0].trim() + ' ' : '';
+              const fullName = (brand + data.product.product_name).trim();
+              document.getElementById('input-product').value = fullName;
+              setBarcodeStatus(
+                currentLang === 'hinglish'
+                  ? `Online naam mila: "${fullName}". Rate daal kar save karein!`
+                  : `Found online: "${fullName}". Enter rates & save!`,
+                'success'
+              );
+              return;
+            }
+          }
+        } catch (err) {
+          // Network or CORS error - fall through to new barcode hint
+        }
+
+        setBarcodeStatus(
+          currentLang === 'hinglish'
+            ? 'Naya barcode! Product naam aur rate daalein — save karte hi agli baar auto-fill hoga.'
+            : 'New barcode! Enter product name & rates — it will auto-fill next time.',
+          'warn'
+        );
+      }
+
+      async function stopScanner() {
+        if (html5QrCode) {
+          try {
+            if (html5QrCode.isScanning) {
+              await html5QrCode.stop();
+            }
+            html5QrCode.clear();
+          } catch (e) {
+            // Ignore stop errors
+          }
+          html5QrCode = null;
+        }
+      }
+
+      async function openScannerModal() {
+        const modal = document.getElementById('scanner-modal');
+        const errEl = document.getElementById('scanner-error');
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+
+        if (!window.Html5Qrcode) {
+          errEl.textContent = currentLang === 'hinglish'
+            ? 'Scanner library load nahi hui. Neeche barcode number likh kar Lookup dabayein.'
+            : 'Scanner library unavailable. Please enter the barcode number below.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          html5QrCode = new Html5Qrcode('qr-reader');
+          await html5QrCode.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 240, height: 140 } },
+            async (decodedText) => {
+              await closeScannerModal();
+              lookupBarcode(decodedText);
+            },
+            () => {}
+          );
+        } catch (err) {
+          errEl.textContent = currentLang === 'hinglish'
+            ? 'Camera access blocked ya available nahi hai. Neeche barcode number type karein (ya sample 8901001 try karein).'
+            : 'Camera access is blocked or unavailable. Enter a barcode number below (or try sample 8901001).';
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      async function closeScannerModal() {
+        await stopScanner();
+        document.getElementById('scanner-modal').classList.add('hidden');
+      }
+
+      document.getElementById('open-scanner-btn').addEventListener('click', openScannerModal);
+      document.getElementById('close-scanner-btn').addEventListener('click', closeScannerModal);
+      document.getElementById('manual-barcode-lookup-btn').addEventListener('click', async () => {
+        const val = document.getElementById('manual-barcode-input').value.trim();
+        if (!val) return;
+        await closeScannerModal();
+        lookupBarcode(val);
+      });
+      document.getElementById('input-barcode').addEventListener('change', (ev) => {
+        lookupBarcode(ev.target.value);
+      });
+      document.getElementById('input-barcode').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          lookupBarcode(ev.target.value);
+        }
+      });
+
+      // Init
+      loadState();
+      document.getElementById('input-date').value = '2026-12-06';
+      updateLiveProfitPreview();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
